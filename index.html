@@ -123,7 +123,9 @@
       filter:drop-shadow(0 10px 30px rgba(79,140,255,.25));
     }
     @keyframes sheen{ from{ background-position:120% 0; } to{ background-position:-120% 0; } }
-    .subtitle{ margin:12px 0 0; font-size:clamp(1.02rem, 2.2vw, 1.3rem); font-weight:500; color:#d6e4ff; }
+    .subtitle{ margin:12px 0 0; font-size:clamp(1.02rem, 2.2vw, 1.3rem); font-weight:500; color:#d6e4ff; white-space:nowrap; line-height:1.3; }
+    .title{ min-width:0; }
+    .namebox{ display:inline-block; max-width:100%; }
     .subtitle .caret{ display:inline-block; width:.55em; height:1.05em; margin-left:4px; vertical-align:-.15em; background:var(--cyan); animation:blink 1s steps(1) infinite; }
     @keyframes blink{ 50%{ opacity:0; } }
     .meta{ margin-top:22px; display:flex; flex-wrap:wrap; gap:10px; }
@@ -326,8 +328,10 @@
 
       <div class="title reveal">
         <div class="eyebrow">EARTH OBSERVATION · DATA SCIENCE</div>
-        <h1>CHAOGEJILATU</h1>
-        <p class="subtitle"><span id="sub">Environmental Scientist (Ph.D.)</span><span class="caret"></span></p>
+        <div class="namebox">
+          <h1 id="nm">CHAOGEJILATU</h1>
+          <p class="subtitle" id="sub">PH.D. IN ENVIRONMENTAL STUDIES</p>
+        </div>
 
         <div class="meta">
           <div class="pill">📍 Tokyo, Japan</div>
@@ -513,6 +517,36 @@
 </div>
 
 <script>
+/* 「PH.D. IN ENVIRONMENTAL STUDIES」の左右の端を「CHAOGEJILATU」とぴったりそろえる */
+(function(){
+  var h = document.getElementById('nm'), s = document.getElementById('sub');
+  var mc = document.createElement('canvas').getContext('2d');
+  // 文字の実際のインクの左端・右端（画面上の位置）を測る
+  function edges(el){
+    var cs = getComputedStyle(el), node = el.firstChild, txt = node.textContent, n = txt.length;
+    mc.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var r = document.createRange();
+    r.setStart(node, 0); r.setEnd(node, 1); var x0 = r.getBoundingClientRect().left;
+    r.setStart(node, n - 1); r.setEnd(node, n); var x1 = r.getBoundingClientRect().left;
+    var mf = mc.measureText(txt[0]), ml = mc.measureText(txt[n - 1]);
+    return { L: x0 - mf.actualBoundingBoxLeft, R: x1 + ml.actualBoundingBoxRight, n: n, fs: parseFloat(cs.fontSize) };
+  }
+  function fit(){
+    s.style.fontSize = ''; s.style.letterSpacing = '0px'; s.style.marginLeft = '0px'; s.style.marginRight = '0px';
+    var a = edges(h), b = edges(s);
+    if (b.R - b.L > a.R - a.L) { s.style.fontSize = (b.fs * (a.R - a.L) / (b.R - b.L) * 0.97) + 'px'; b = edges(s); }
+    var sp = 0;
+    for (var k = 0; k < 3; k++) {             // 実測して3回まで微調整
+      sp += ((a.R - a.L) - (b.R - b.L)) / (b.n - 1);
+      s.style.letterSpacing = sp + 'px'; s.style.marginRight = (-sp) + 'px';
+      s.style.marginLeft = '0px'; b = edges(s);
+      s.style.marginLeft = (a.L - b.L) + 'px'; b = edges(s);
+    }
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  addEventListener('load', fit); addEventListener('resize', fit); fit();
+})();
+
 /* 画面に入ったカードを順に表示 */
 (function(){
   var els = document.querySelectorAll('.reveal');
