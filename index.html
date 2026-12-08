@@ -112,8 +112,11 @@
            background:rgba(5,10,22,.85); border:1px solid var(--line2); padding:2px 8px; border-radius:999px; white-space:nowrap; }
     .tick.t1{ top:6px; right:-26px; } .tick.t2{ bottom:10px; left:-30px; }
 
-    .eyebrow{ font-family:var(--mono); font-size:.78rem; letter-spacing:.28em; color:var(--cyan); margin-bottom:10px; display:flex; align-items:center; gap:10px; }
-    .eyebrow::before{ content:""; width:28px; height:1px; background:linear-gradient(90deg, transparent, var(--cyan)); }
+    .eyebrow{ font-family:var(--mono); font-size:.78rem; letter-spacing:.28em; color:var(--cyan); margin-bottom:10px; display:flex; align-items:center; gap:10px; white-space:nowrap; box-sizing:border-box; }
+    .eyebrow span{ flex:none; margin-right:-.28em; }
+    .eyebrow i{ flex:1 1 0; min-width:10px; height:1px; }
+    .eyebrow i:first-child{ background:linear-gradient(90deg, rgba(94,231,255,.35), var(--cyan)); }
+    .eyebrow i:last-child{ background:linear-gradient(90deg, var(--cyan), rgba(94,231,255,.35)); margin-left:.28em; }
     h1{
       margin:0; font-weight:700; letter-spacing:.06em; line-height:1.05;
       font-size:clamp(2.2rem, 6.4vw, 4.6rem);
@@ -236,6 +239,7 @@
       .avatar-wrap{ width:132px; height:132px; margin-left:8px; }
       .tick{ display:none; }
       .eyebrow{ font-size:.66rem; letter-spacing:.16em; }
+      .eyebrow span{ margin-right:-.16em; } .eyebrow i:last-child{ margin-left:.16em; }
       ul.interests{ grid-template-columns:1fr; }
       .card{ padding:22px 18px; }
       th{ width:44%; }
@@ -322,12 +326,10 @@
     <div class="hero-grid">
       <div class="avatar-wrap reveal">
         <img class="avatar" src="CHAOGEJILATU.jpeg?v=20261206" alt="CHAOGEJILATU portrait" />
-        <span class="tick t1">PH.D.</span>
-        <span class="tick t2">EARTH · DATA</span>
       </div>
 
       <div class="title reveal">
-        <div class="eyebrow">EARTH OBSERVATION · DATA SCIENCE</div>
+        <div class="eyebrow" id="eb"><i></i><span>EARTH OBSERVATION · DATA SCIENCE</span><i></i></div>
         <div class="namebox">
           <h1 id="nm">CHAOGEJILATU</h1>
           <p class="subtitle" id="sub">PH.D. IN ENVIRONMENTAL STUDIES</p>
@@ -541,6 +543,18 @@
       s.style.letterSpacing = sp + 'px'; s.style.marginRight = (-sp) + 'px';
       s.style.marginLeft = '0px'; b = edges(s);
       s.style.marginLeft = (a.L - b.L) + 'px'; b = edges(s);
+    }
+    // 上の行（横線＋英文＋横線）の左右の端も「CHAOGEJILATU」にそろえる
+    var eb = document.getElementById('eb');
+    if (eb) {
+      var sp2 = eb.querySelector('span'), W = a.R - a.L;
+      sp2.style.letterSpacing = ''; sp2.style.marginRight = '';
+      eb.style.marginLeft = '0px'; eb.style.width = W + 'px';
+      var ls = parseFloat(getComputedStyle(sp2).letterSpacing) || 0;
+      for (var q = 0; q < 40 && eb.scrollWidth > Math.ceil(W) && ls > 0; q++) {   // 入りきらない時は字間をつめる
+        ls = Math.max(0, ls - 0.5); sp2.style.letterSpacing = ls + 'px'; sp2.style.marginRight = (-ls) + 'px';
+      }
+      eb.style.marginLeft = (a.L - eb.getBoundingClientRect().left) + 'px';
     }
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
